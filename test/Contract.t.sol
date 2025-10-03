@@ -4,20 +4,29 @@ pragma solidity ^0.8.13;
 import "forge-std/Test.sol";
 
 import "src/Contract.sol";
+import "src/usdt.sol";
 
 contract TestContract is Test {
-    Contract c;
+     LockContract lc;
+     usdt us;
 
     function setUp() public {
-        c = new Contract();
+        us=new usdt();
+        lc=new LockContract(address(us));
+        
     }
 
-    function testBar() public {
-        assertEq(uint256(1), uint256(1), "ok");
-    }
+    function test_deposite() public{
+        us.mint(0xD791f25f04acf67C4B59D97B16D4b5681b72c267,100);
+        vm.startPrank(0xD791f25f04acf67C4B59D97B16D4b5681b72c267);
+        us.approve(address(lc),100);
+        lc.deposite(100);
+        assertEq(us.balanceOf(0xD791f25f04acf67C4B59D97B16D4b5681b72c267), 0);
+        assertEq(us.balanceOf(address(lc)), 100);
 
-    function testFoo(uint256 x) public {
-        vm.assume(x < type(uint128).max);
-        assertEq(x + x, x * 2);
-    }
+        lc.withdraw(100);
+         assertEq(us.balanceOf(0xD791f25f04acf67C4B59D97B16D4b5681b72c267), 100);
+        assertEq(us.balanceOf(address(lc)), 0);
+
+        }
 }
